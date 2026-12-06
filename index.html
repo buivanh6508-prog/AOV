@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tính Like">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Tính lợi nhuận buff like</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#667085;--line:#e3e6ee;--accent:#2563eb;--good:#15803d;--goodbg:#e8f6ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--card:#1b1e27;--text:#eef0f6;--muted:#9aa3b5;--line:#2b3040;--accent:#6b9cff;--good:#4ade80;--goodbg:#14261b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141a;--card:#1b1e27;--text:#eef0f6;--muted:#9aa3b5;--line:#2b3040;--accent:#6b9cff;--good:#4ade80;--goodbg:#14261b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px}
+.wrap{max-width:480px;margin:0 auto}
+h1{font-size:20px;margin:0 0 14px}
+h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid label{margin-top:0}
+input[type=number]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+input:focus{outline:2px solid var(--accent);border-color:transparent}
+details summary{cursor:pointer;font-size:14px;color:var(--accent);margin-top:14px}
+details .grid{margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+.big{background:var(--goodbg);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px}
+.big small{display:block;color:var(--muted);font-size:13px}
+.big strong{font-size:30px;color:var(--good)}
+.err{color:#dc2626;font-size:14px;margin-top:8px}
+.fn{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:600;text-align:right;padding:6px 6px}
+td{padding:6px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;min-width:120px}
+td input{padding:6px 8px;font-size:15px}
+td.lk{font-weight:600}
+td.pf{color:var(--good)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:10px}
+.hide-pf .pf,.hide-pf .pfh{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tính lợi nhuận buff like</h1>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="cost">Giá web (đ / 1k like)</label><input id="cost" type="number" inputmode="decimal" value="200"></div>
+      <div><label for="p0">Giá bán cho khách (đ / 1k like)</label><input id="p0" type="number" inputmode="decimal" value="1200"></div>
+    </div>
+    <label for="budget">Số tiền khách đưa (đ)</label>
+    <input id="budget" type="number" inputmode="decimal" value="0">
+    <details>
+      <summary>Cài đặt nâng cao (mốc và mức giảm)</summary>
+      <div class="grid">
+        <div><label for="m1">Mốc 1 (nghìn like)</label><input id="m1" type="number" inputmode="decimal" value="10"></div>
+        <div><label for="d1">Giảm phần vượt mốc 1 (đ / 1k)</label><input id="d1" type="number" inputmode="decimal" value="200"></div>
+        <div><label for="m2">Mốc 2 (nghìn like)</label><input id="m2" type="number" inputmode="decimal" value="50"></div>
+        <div><label for="d2">Giảm phần vượt mốc 2 (đ / 1k)</label><input id="d2" type="number" inputmode="decimal" value="400"></div>
+      </div>
+    </details>
+    <div id="err" class="err"></div>
+  </div>
+
+  <div class="card">
+    <div class="big"><small>Khách nhận được</small><strong id="likes">0</strong><small>like</small></div>
+    <div class="row"><span>So với mốc 1 và mốc 2</span><b id="tier">-</b></div>
+    <div class="row"><span>Giá trung bình / 1k like</span><b id="avg">0</b></div>
+    <div class="row"><span>Tổng chiết khấu cho khách</span><b id="disc">0</b></div>
+    <div class="row"><span>Chi phí trả web</span><b id="cst">0</b></div>
+    <div class="row"><span>Lợi nhuận của bạn</span><b id="profit" style="color:var(--good)">0</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Khách muốn buff một số like cụ thể</h2>
+    <label for="want" style="margin-top:0">Số like khách muốn</label>
+    <input id="want" type="number" inputmode="decimal" value="0">
+    <div class="row" style="margin-top:10px"><span>Khách phải trả</span><b id="wpay">0</b></div>
+    <div class="row"><span>Giá trung bình / 1k like</span><b id="wavg">0</b></div>
+    <div class="row"><span>Tổng chiết khấu cho khách</span><b id="wdisc">0</b></div>
+    <div class="row"><span>Chi phí trả web</span><b id="wweb">0</b></div>
+    <div class="row"><span>Lợi nhuận của bạn</span><b id="wprofit" style="color:var(--good)">0</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Hàm chi phí khách phải trả C(x), x = số nghìn like</h2>
+    <div id="fn" class="fn"></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const v=id=>parseFloat($(id).value)||0;
+const fmt=n=>Math.round(n).toLocaleString("vi-VN");
+
+// Tính số nghìn like: so với mốc 1, rồi mốc 2, vượt thì tính lại ở bậc giá mới
+function solve(B,p0,M1,M2,D1,D2){
+  const p1=p0-D1,p2=p0-D2,cost1=p0*M1,cost2=cost1+p1*(M2-M1);
+  let x=B/p0,tier="Dưới mốc 1";
+  if(x>M1){
+    x=M1+(B-cost1)/p1;tier="Trên mốc 1";
+    if(x>M2){x=M2+(B-cost2)/p2;tier="Trên mốc 2"}
+  }
+  return {x,tier,cost1,cost2,p1,p2};
+}
+
+function calc(){
+  const c=v("cost"),p0=v("p0"),B=v("budget"),M1=v("m1"),M2=v("m2"),D1=v("d1"),D2=v("d2");
+  $("err").textContent="";
+  if(!(M1>0&&M1<M2)){$("err").textContent="Mốc 1 phải lớn hơn 0 và nhỏ hơn mốc 2.";return}
+  if(D1<0||D2<D1){$("err").textContent="Mức giảm phải không âm và mức giảm mốc 2 ≥ mức giảm mốc 1.";return}
+  if(p0-D2<=0||B<0){$("err").textContent="Giá bán phải lớn hơn mức giảm ở mốc 2 và số tiền hợp lệ.";return}
+  if(p0-D2<=c)$("err").textContent="Giá ở bậc cuối ("+fmt(p0-D2)+"đ) không cao hơn giá vốn nên bạn không có lãi.";
+
+  const r=solve(B,p0,M1,M2,D1,D2), x=r.x, web=x*c;
+  $("likes").textContent=fmt(x*1000);
+  $("tier").textContent=r.tier;
+  $("avg").textContent=x>0?fmt(B/x)+"đ":"0đ";
+  $("disc").textContent=fmt(x*p0-B)+"đ";
+  $("cst").textContent=fmt(web)+"đ";
+  $("profit").textContent=fmt(B-web)+"đ";
+
+  // Tính ngược: khách muốn W like thì phải trả bao nhiêu
+  const wx=v("want")/1000;
+  const wc=wx<=M1?p0*wx:(wx<=M2?r.cost1+r.p1*(wx-M1):r.cost2+r.p2*(wx-M2));
+  $("wpay").textContent=fmt(wc)+"đ";
+  $("wavg").textContent=wx>0?fmt(wc/wx)+"đ":"0đ";
+  $("wdisc").textContent=fmt(wx*p0-wc)+"đ";
+  $("wweb").textContent=fmt(wx*c)+"đ";
+  $("wprofit").textContent=fmt(wc-wx*c)+"đ";
+
+  $("fn").textContent=
+    "C(x) = "+fmt(p0)+"·x                          nếu 0 < x ≤ "+M1+"\n"+
+    "C(x) = "+fmt(r.cost1)+" + "+fmt(r.p1)+"·(x − "+M1+")        nếu "+M1+" < x ≤ "+M2+"\n"+
+    "C(x) = "+fmt(r.cost2)+" + "+fmt(r.p2)+"·(x − "+M2+")        nếu x > "+M2+"\n\n"+
+    "Lãi P(x) = C(x) − "+fmt(c)+"·x";
+}
+document.querySelectorAll("input[type=number]").forEach(i=>{i.addEventListener("input",calc);i.addEventListener("focus",()=>i.select())});
+calc();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
